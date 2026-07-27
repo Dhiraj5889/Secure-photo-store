@@ -1,83 +1,83 @@
-import { useEffect, useState } from 'react';
-import axios from 'axios';
-import './App.css';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import AppLayout from './components/layout/AppLayout';
+import AdminRoute from './components/routing/AdminRoute';
+import ProtectedRoute from './components/routing/ProtectedRoute';
+import HomePage from './pages/HomePage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import DashboardPage from './pages/DashboardPage';
+import GalleryPage from './pages/GalleryPage';
+import UploadPage from './pages/UploadPage';
+import ProfilePage from './pages/ProfilePage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
+import AdminPhotosPage from './pages/admin/AdminPhotosPage';
 
-function App() {
-  const [file, setFile] = useState(null);
-  const [images, setImages] = useState([]);
-  const [selectedImage, setSelectedImage] = useState(null); // For modal view
-
-  const handleUpload = () => {
-    if (!file) {
-      alert('Please select a file first');
-      return;
-    }
-// test change
-    const formData = new FormData();
-    formData.append('file', file);
-
-    axios
-      .post('http://127.0.0.1:3001/upload', formData)
-      .then(() => {
-        setFile(null);
-        return axios.get('http://127.0.0.1:3001/getImages');
-      })
-      .then((res) => setImages(res.data))
-      .catch((err) => console.error('Error:', err));
-  };
-
-  useEffect(() => {
-    axios
-      .get('http://127.0.0.1:3001/getImages')
-      .then((res) => setImages(res.data))
-      .catch((err) => console.error('Error:', err));
-  }, []);
-
-  const handleImageClick = (image) => {
-    setSelectedImage(image);
-  };
-
-  const closeModal = () => {
-    setSelectedImage(null);
-  };
-
+export default function App() {
   return (
-    <div className="app-container">
-      
-      <h1>Photo Gallery</h1>
-      <input
-        type="file"
-        accept="image/*"
-        onChange={(e) => setFile(e.target.files[0])}
-      />
-      <button onClick={handleUpload}>Upload</button>
-
-      <div className="image-gallery">
-        {images.map((image, index) => (
-          <img
-            key={index}
-            src={`http://127.0.0.1:3001/serveImage/${image.filename}`}
-            alt={`Uploaded ${index}`}
-            className="responsive-image"
-            
-            onClick={() => handleImageClick(image.filename)}
-          />
-        ))}
-      </div>
-
-      {selectedImage && (
-        <div className={`modal ${selectedImage ? 'active' : ''}`} onClick={closeModal}>
-          <span className="close">&times;</span>
-          <div className="modal-content">
-            <img
-              src={`http://127.0.0.1:3001/serveImage/${selectedImage}`}
-              alt="Selected"
-            />
-          </div>
-        </div>
-      )}
-    </div>
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={<HomePage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="register" element={<RegisterPage />} />
+        <Route
+          path="dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="gallery"
+          element={
+            <ProtectedRoute>
+              <GalleryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="upload"
+          element={
+            <ProtectedRoute>
+              <UploadPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="admin"
+          element={
+            <AdminRoute>
+              <AdminDashboardPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="admin/users"
+          element={
+            <AdminRoute>
+              <AdminUsersPage />
+            </AdminRoute>
+          }
+        />
+        <Route
+          path="admin/photos"
+          element={
+            <AdminRoute>
+              <AdminPhotosPage />
+            </AdminRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   );
 }
-
-export default App;
